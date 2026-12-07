@@ -197,7 +197,12 @@ siswaind(){const i=myInd(),L=DB.pen.filter(p=>p.id_industri===i.id_industri&&p.s
 laporan(){const r=S.me.role,L=DB.pen.filter(p=>p.status!=="Ditolak"&&(r===RL.S?p.nis===mySis().nis:r===RL.G?p.guru===myGuru().nip:r===RL.I?p.id_industri===myInd().id_industri:1));
  return`<div class="card"><h2>Laporan Hasil PKL</h2>${L.length?L.map(p=>`<div class="it"><div class="row"><b>${nm(p)}</b><span class="chip">${p.status}</span></div><span>${inm(p)}</span><span class="mu">Skor ${f2(p.V)} · Nilai PKL ${p.nilai??"-"}</span><button onclick="Penempatan.cetakLaporan(${p.id_penempatan})">Lihat Laporan</button></div>`).join(""):"Belum ada data."}</div>`},
 cetak(){const p=DB.pen.find(x=>x.id_penempatan===S.lap);if(!p)return"";const s=sisOf(p.nis),i=indOf(p.id_industri),g=DB.guru.find(x=>x.nip===p.guru);
- return`<div class="card"><h2 class="c">LAPORAN HASIL PKL</h2><p class="c mu">Sistem Informasi Manajemen PKL – Metode TOPSIS</p>${tb(["Data","Keterangan"],[["Nama",e(s.nama)],["NIS",e(s.nis)],["Jurusan",e(s.jurusan)],["Nilai Kompetensi",s.nilai],["Industri",e(i.nama_industri)],["Alamat Industri",e(i.alamat)],["Jarak Domisili",(jarak(s,i)??"-")+" km"],["Skor TOPSIS",f2(p.V)],["Periode",p.tanggal_mulai+" s/d "+p.tanggal_selesai],["Guru Pembimbing",g?e(g.nama):"-"],["Status",p.status],["Nilai PKL",p.nilai??"-"]])}
+ return`<div class="card"><div style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:20px;">
+  <h2 style="margin:0; border:none; color:#000;">SMK NEGERI 1</h2>
+  <p style="margin:4px 0; font-size:12px;">Jl. Pendidikan No. 1, Kota Padang</p>
+  <h3 style="margin:10px 0 0; font-size:16px;">LAPORAN HASIL PRAKTIK KERJA LAPANGAN (PKL)</h3>
+</div>
+<p class="c mu">Sistem Informasi Manajemen PKL – Metode TOPSIS</p>${tb(["Data","Keterangan"],[["Nama",e(s.nama)],["NIS",e(s.nis)],["Jurusan",e(s.jurusan)],["Nilai Kompetensi",s.nilai],["Industri",e(i.nama_industri)],["Alamat Industri",e(i.alamat)],["Jarak Domisili",(jarak(s,i)??"-")+" km"],["Skor TOPSIS",f2(p.V)],["Periode",p.tanggal_mulai+" s/d "+p.tanggal_selesai],["Guru Pembimbing",g?e(g.nama):"-"],["Status",p.status],["Nilai PKL",p.nilai??"-"]])}
  <h3>Laporan Kegiatan</h3>${p.kegiatan.length?tb(["Tanggal","Kegiatan"],p.kegiatan.map(k=>[k.tgl,e(k.isi)])):"-"}
  <p class="c" style="margin-bottom:0">Padang, ${hr()}</p><div class="sig"><div>Guru Pembimbing<br><br><br>${g?e(g.nama):"( ........ )"}</div><div>Kepala Sekolah<br><br><br>( ........ )</div></div>
  ${p.nilai!=null?`<button class="np" onclick="window.print()">⬇ Unduh Laporan (PDF)</button><p class="mu np">Pada jendela cetak pilih "Simpan sebagai PDF".</p>`:`<p class="mu np">Laporan siap diunduh setelah penilaian selesai.</p>`}</div>`},
@@ -219,7 +224,7 @@ function render(){const a=$("app");
    <button onclick="User.daftar()">Daftar</button><p class="mu">Sudah punya akun? <a onclick="S.reg=0;S.msg=null;S.f={};render()">Login</a></p></div></div>`
   :`<div class="wrap"><div class="card c" style="margin-top:4vh">${LOGO}<h2>Login ${r}</h2>${chips(S.lrole,"setL")}${M()}${inp(UL[r],"lu")}${inp("Password","lp","",'type="password"')}<button onclick="User.login()">Login</button><p class="mu">Belum punya akun? <a onclick="S.reg=1;S.rrole=S.lrole;S.msg=null;S.f={};render()">Daftar</a></p></div></div>`;
   peta();return}
- const home=S.view==="home",T={laporan:"Laporan PKL",akun:"Akun",cetak:"Laporan Hasil PKL"};MENU[S.me.role].forEach(([k,n])=>T[k]=n.replace("&amp;","&"));
+ const home=S.view==="home",T={laporan:"Laporan Hasil PKL",akun:"Profil Pengguna",cetak:"Laporan Hasil PKL"};MENU[S.me.role].forEach(([k,n])=>T[k]=n.replace("&amp;","&"));
  const body=home?`<div class="card"><h3 style="margin-top:0">Ringkasan</h3><div class="stats">${ST[S.me.role]().map(([l,x])=>`<div class="stat"><b>${e(x)}</b>${l}</div>`).join("")}</div></div>
   <div class="tiles">${MENU[S.me.role].map(([k,n,i])=>`<button class="tile" onclick="go('${k}')"><b>${i}</b>${n}</button>`).join("")}<button class="tile" onclick="go('laporan')"><b>📄</b>Laporan PKL</button></div>`:VW[S.view]();
  a.innerHTML=`<div class="wrap"><div class="top">${home?`<small>Selamat datang</small><h1>Hi, ${e(S.me.nama)}</h1><small>${S.me.role} · ${new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</small>`:`<button class="bk" onclick="go('${S.view==="cetak"?"laporan":"home"}')">‹</button><h1>${T[S.view]}</h1>`}</div>${M()}${body}</div>
