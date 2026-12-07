@@ -130,7 +130,17 @@ const MENU={
  "Guru Pembimbing":[["bimbingan","Pantau Siswa","👀"],["nilai","Penilaian PKL","✅"]],
  "Kepala Sekolah":[["setuju","Validasi Penempatan","🖋️"]],
  "Industri":[["profil","Profil & Kuota","🏭"],["siswaind","Siswa PKL","👥"]]};
-const LOGO='<svg viewBox="0 0 64 64" width="76" height="76"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M32 14 8 26l24 12 24-12z" fill="#0f5a4a"/><path d="M18 34v9c0 5 28 5 28 0v-9l-14 7z" fill="#2fa37f"/></svg>';
+const LOGO=`<svg viewBox="0 0 64 64" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="32" cy="32" r="30" fill="#fff" opacity="0.1"/>
+  <path d="M12 48V24L32 12L52 24V48H12Z" fill="#3ccf9f"/>
+  <rect x="20" y="32" width="6" height="6" fill="#fff"/>
+  <rect x="29" y="32" width="6" height="6" fill="#fff"/>
+  <rect x="38" y="32" width="6" height="6" fill="#fff"/>
+  <rect x="20" y="42" width="6" height="6" fill="#fff"/>
+  <rect x="29" y="42" width="6" height="6" fill="#fff"/>
+  <rect x="38" y="42" width="6" height="6" fill="#fff"/>
+  <path d="M32 4L28 12H36L32 4Z" fill="#fff"/>
+</svg>`;
 const nm=p=>e(sisOf(p.nis).nama),inm=p=>e(indOf(p.id_industri).nama_industri);
 const indForm=(r,t)=>{const bl=[...new Set([...DB.ind.map(i=>i.bidang),...DB.jur.flatMap(j=>j.bidang.split(",").map(x=>x.trim()))].filter(Boolean))];
  return`<div class="card"><h2>${t}</h2><div class="g">${inp("Nama Industri","in",r.nama_industri)}${inp("Bidang Usaha","ib",r.bidang,'list="bl"')}${inp("Kuota PKL","ik",r.kuota,'type="number" min="0"')}</div>
