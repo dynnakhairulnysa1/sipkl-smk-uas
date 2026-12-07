@@ -130,16 +130,19 @@ const MENU={
  "Guru Pembimbing":[["bimbingan","Pantau Siswa","👀"],["nilai","Penilaian PKL","✅"]],
  "Kepala Sekolah":[["setuju","Validasi Penempatan","🖋️"]],
  "Industri":[["profil","Profil & Kuota","🏭"],["siswaind","Siswa PKL","👥"]]};
+
+// --- LOGO BARU YANG RAPI & TENGAH ---
 const LOGO = `<svg viewBox="0 0 100 100" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:1" />
     </linearGradient>
   </defs>
-  <rect x="10" y="10" width="80" height="80" rx="20" fill="url(#grad)"/>
-  <text x="50" y="60" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="1">SIPKL</text>
+  <rect x="10" y="10" width="80" height="80" rx="15" fill="rgba(30, 41, 59, 0.8)" stroke="url(#cyberGrad)" stroke-width="3"/>
+  <text x="50" y="60" font-family="'Poppins', sans-serif" font-size="26" font-weight="700" fill="url(#cyberGrad)" text-anchor="middle" letter-spacing="1">SIPKL</text>
 </svg>`;
+
 const nm=p=>e(sisOf(p.nis).nama),inm=p=>e(indOf(p.id_industri).nama_industri);
 const indForm=(r,t)=>{const bl=[...new Set([...DB.ind.map(i=>i.bidang),...DB.jur.flatMap(j=>j.bidang.split(",").map(x=>x.trim()))].filter(Boolean))];
  return`<div class="card"><h2>${t}</h2><div class="g">${inp("Nama Industri","in",r.nama_industri)}${inp("Bidang Usaha","ib",r.bidang,'list="bl"')}${inp("Kuota PKL","ik",r.kuota,'type="number" min="0"')}</div>
@@ -224,7 +227,7 @@ function render(){const a=$("app");
   :`<div class="wrap"><div class="card c" style="margin-top:4vh">${LOGO}<h2>Login ${r}</h2>${chips(S.lrole,"setL")}${M()}${inp(UL[r],"lu")}${inp("Password","lp","",'type="password"')}<button onclick="User.login()">Login</button><p class="mu">Belum punya akun? <a onclick="S.reg=1;S.rrole=S.lrole;S.msg=null;S.f={};render()">Daftar</a></p></div></div>`;
   peta();return}
  const home=S.view==="home",T={laporan:"Laporan Hasil PKL",akun:"Profil Pengguna",cetak:"Laporan Hasil PKL"};MENU[S.me.role].forEach(([k,n])=>T[k]=n.replace("&amp;","&"));
- const body=home?`<div class="card"><h3 style="margin-top:0">Ringkasan</h3><div class="stats">${ST[S.me.role]().map(([l,x])=>`<div class="stat"><b>${e(x)}</b>${l}</div>`).join("")}</div></div>
+ const body=home?`<div class="card"><h3 style="margin-top:0">Ringkasan</h3><div class="stats">${ST[S.me.role]().map(([l,x])=>`<div class="stat"><b>${e(x)}</b><span>${l}</span></div>`).join("")}</div></div>
   <div class="tiles">${MENU[S.me.role].map(([k,n,i])=>`<button class="tile" onclick="go('${k}')"><b>${i}</b>${n}</button>`).join("")}<button class="tile" onclick="go('laporan')"><b>📄</b>Laporan PKL</button></div>`:VW[S.view]();
  a.innerHTML=`<div class="wrap"><div class="top">${home?`<small>Selamat datang</small><h1>Hi, ${e(S.me.nama)}</h1><small>${S.me.role} · ${new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</small>`:`<button class="bk" onclick="go('${S.view==="cetak"?"laporan":"home"}')">‹</button><h1>${T[S.view]}</h1>`}</div>${M()}${body}</div>
  <div class="nav">${[["home","🏠","Beranda"],["laporan","📄","Laporan"],["akun","👤","Akun"]].map(([k,i,n])=>`<button class="${k===S.view?"on":""}" onclick="go('${k}')"><b>${i}</b>${n}</button>`).join("")}</div>`;
