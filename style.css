@@ -97,3 +97,37 @@ td { color: #e2e8f0; }
 .msg { background: rgba(16, 185, 129, 0.1); color: #6ee7b7; border-left: 4px solid #10b981; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; }
 .msg.e { background: rgba(239, 68, 68, 0.1); color: #fca5a5; border-left-color: #ef4444; }
 .splash { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; }
+/* --- Perbaikan Tabel agar Lebih Lega & Tombol Sejajar --- */
+.sc {
+  overflow-x: auto;
+  width: 100%;
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  min-width: 700px; /* Memaksa tabel lebih lebar agar tidak sesak di HP */
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 12px 15px; /* Padding lebih lega */
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  vertical-align: middle; /* Teks sejajar tengah */
+}
+
+/* Khusus kolom aksi (tombol Edit & Hapus) */
+td:last-child {
+  white-space: nowrap; /* Mencegah tombol turun ke bawah */
+  display: flex;
+  gap: 8px; /* Jarak antar tombol */
+  justify-content: center;
+}
+
+td:last-child button {
+  padding: 6px 12px; /* Tombol lebih kecil & rapi */
+  font-size: 12px;
+  border-radius: 6px;
+}
