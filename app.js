@@ -131,16 +131,15 @@ const MENU={
  "Kepala Sekolah":[["setuju","Validasi Penempatan","🖋️"]],
  "Industri":[["profil","Profil & Kuota","🏭"],["siswaind","Siswa PKL","👥"]]};
 
-// --- LOGO BARU YANG RAPI & TENGAH ---
-const LOGO = `<svg viewBox="0 0 100 100" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+const LOGO = `<svg viewBox="0 0 100 100" width="70" height="70" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
       <stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:1" />
     </linearGradient>
   </defs>
-  <rect x="10" y="10" width="80" height="80" rx="15" fill="rgba(30, 41, 59, 0.8)" stroke="url(#cyberGrad)" stroke-width="3"/>
-  <text x="50" y="60" font-family="'Poppins', sans-serif" font-size="26" font-weight="700" fill="url(#cyberGrad)" text-anchor="middle" letter-spacing="1">SIPKL</text>
+  <rect x="10" y="10" width="80" height="80" rx="15" fill="rgba(30, 41, 59, 0.8)" stroke="url(#cyberGrad)" stroke-width="4"/>
+  <text x="50" y="62" font-family="'Poppins', sans-serif" font-size="28" font-weight="800" fill="url(#cyberGrad)" text-anchor="middle" letter-spacing="1">SIPKL</text>
 </svg>`;
 
 const nm=p=>e(sisOf(p.nis).nama),inm=p=>e(indOf(p.id_industri).nama_industri);
