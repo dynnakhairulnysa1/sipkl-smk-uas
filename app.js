@@ -130,16 +130,15 @@ const MENU={
  "Guru Pembimbing":[["bimbingan","Pantau Siswa","👀"],["nilai","Penilaian PKL","✅"]],
  "Kepala Sekolah":[["setuju","Validasi Penempatan","🖋️"]],
  "Industri":[["profil","Profil & Kuota","🏭"],["siswaind","Siswa PKL","👥"]]};
-const LOGO=`<svg viewBox="0 0 64 64" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="32" cy="32" r="30" fill="#fff" opacity="0.1"/>
-  <path d="M12 48V24L32 12L52 24V48H12Z" fill="#3ccf9f"/>
-  <rect x="20" y="32" width="6" height="6" fill="#fff"/>
-  <rect x="29" y="32" width="6" height="6" fill="#fff"/>
-  <rect x="38" y="32" width="6" height="6" fill="#fff"/>
-  <rect x="20" y="42" width="6" height="6" fill="#fff"/>
-  <rect x="29" y="42" width="6" height="6" fill="#fff"/>
-  <rect x="38" y="42" width="6" height="6" fill="#fff"/>
-  <path d="M32 4L28 12H36L32 4Z" fill="#fff"/>
+const LOGO = `<svg viewBox="0 0 100 100" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b5cf6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="80" height="80" rx="20" fill="url(#grad)"/>
+  <text x="50" y="60" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="1">SIPKL</text>
 </svg>`;
 const nm=p=>e(sisOf(p.nis).nama),inm=p=>e(indOf(p.id_industri).nama_industri);
 const indForm=(r,t)=>{const bl=[...new Set([...DB.ind.map(i=>i.bidang),...DB.jur.flatMap(j=>j.bidang.split(",").map(x=>x.trim()))].filter(Boolean))];
