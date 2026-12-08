@@ -1,3 +1,102 @@
+/* =========================================================
+   ANIMASI LATAR BELAKANG — PARTICLE NETWORK
+========================================================= */
+(function () {
+  const canvas = document.getElementById("bgCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let particles = [];
+  const mouse = { x: null, y: null, radius: 160 };
+  const CONFIG = {
+    particleCount: 70,
+    maxSpeed: 0.35,
+    particleRadius: 1.8,
+    lineDistance: 130,
+    lineColor: "56, 189, 248",
+    dotColor: "56, 189, 248",
+    mouseLineColor: "147, 197, 253"
+  };
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    initParticles();
+  }
+  function initParticles() {
+    particles = [];
+    const count = Math.min(CONFIG.particleCount, Math.floor((W * H) / 18000));
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * CONFIG.maxSpeed,
+        vy: (Math.random() - 0.5) * CONFIG.maxSpeed,
+        r: Math.random() * CONFIG.particleRadius + 0.8
+      });
+    }
+  }
+  function update() {
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      if (mouse.x !== null) {
+        const dx = mouse.x - p.x, dy = mouse.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < mouse.radius && dist > 0) {
+          const force = (mouse.radius - dist) / mouse.radius;
+          p.x += (dx / dist) * force * 0.6;
+          p.y += (dy / dist) * force * 0.6;
+        }
+      }
+    }
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const a = particles[i], b = particles[j];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < CONFIG.lineDistance) {
+          const alpha = 1 - dist / CONFIG.lineDistance;
+          ctx.strokeStyle = `rgba(${CONFIG.lineColor}, ${alpha * 0.35})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    if (mouse.x !== null) {
+      for (const p of particles) {
+        const dist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+        if (dist < mouse.radius) {
+          const alpha = 1 - dist / mouse.radius;
+          ctx.strokeStyle = `rgba(${CONFIG.mouseLineColor}, ${alpha * 0.5})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+    }
+    for (const p of particles) {
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${CONFIG.dotColor}, 0.9)`;
+      ctx.shadowColor = `rgba(${CONFIG.dotColor}, 0.9)`;
+      ctx.shadowBlur = 8;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+  function loop() { update(); draw(); requestAnimationFrame(loop); }
+  window.addEventListener("resize", resize);
+  window.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  window.addEventListener("mouseleave", () => { mouse.x = null; mouse.y = null; });
+  window.addEventListener("touchmove", e => {
+    if (e.touches[0]) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }
+  }, { passive: true });
+  window.addEventListener("touchend", () => { mouse.x = null; mouse.y = null; });
+  resize(); loop();
+})();
+
 /* ================= KONFIGURASI ================= */
 const KEY = "sipkl_db_v2", KODE = "SMK-PKL-2026", MINLAP = 3;
 const RL = { S: "Siswa", H: "Panitia Hubin", G: "Guru Pembimbing", I: "Industri", K: "Kepala Sekolah" };
@@ -27,15 +126,12 @@ const sisOf = n => DB.sis.find(x => x.nis === n), indOf = i => DB.ind.find(x => 
 
 /* ================= UTILITAS ================= */
 const hv = (a, b, c, d) => { const r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return +(12742 * Math.asin(Math.sqrt(h))).toFixed(1) };
-
-/* FIX: jarak pakai Haversine asli, bukan hardcode */
 const jarak = (s, i) => {
   if (!s || !i) return null;
   if (s.lat == null || s.lng == null || i.lat == null || i.lng == null) return null;
   if (isNaN(+s.lat) || isNaN(+s.lng) || isNaN(+i.lat) || isNaN(+i.lng)) return null;
   return hv(+s.lat, +s.lng, +i.lat, +i.lng);
 };
-
 const sisa = i => i.kuota - DB.pen.filter(p => p.id_industri === i.id_industri && ["Disetujui", "Selesai"].includes(p.status)).length;
 const skorBidang = (i, j) => { if (!j) return 0; const l = j.bidang.split(",").map(x => x.trim().toLowerCase()).filter(Boolean), k = l.indexOf((i.bidang || "").trim().toLowerCase()); return k < 0 ? 0 : l.length - k };
 const gmaps = (a, b) => `<a href="https://www.google.com/maps?q=${a},${b}" target="_blank" rel="noopener">Buka di Google Maps</a>`;
@@ -136,7 +232,7 @@ const Industri = {
   }
 };
 
-/* ================= TOPSIS (FIXED TOTAL) ================= */
+/* ================= TOPSIS ================= */
 const PenilaianTOPSIS = {
   hitungNormalisasi(X) {
     const n = [0, 1, 2].map(j => {
@@ -158,34 +254,22 @@ const PenilaianTOPSIS = {
     const total = p + J.dm[k];
     return total === 0 ? 0 : J.dm[k] / total;
   }),
-
   hitung(nis, wr) {
     const s = sisOf(nis);
     if (!s) return null;
     const sw = wr.reduce((a, b) => a + b, 0) || 1;
     const w = wr.map(x => x / sw);
-
-    const al = DB.aju
-      .filter(a => a.nis === nis)
+    const al = DB.aju.filter(a => a.nis === nis)
       .map(a => ({ i: indOf(a.id_industri), j: a.jarak }))
       .filter(x => x.i && Industri.cekKuota(x.i) && jarak(s, x.i) !== null);
-
     if (!al.length) return null;
-
     const jr = jurOf(s.jurusan);
-    const X = al.map(x => [
-      skorBidang(x.i, jr),
-      sisa(x.i),
-      jarak(s, x.i) ?? x.j
-    ]);
-
+    const X = al.map(x => [skorBidang(x.i, jr), sisa(x.i), jarak(s, x.i) ?? x.j]);
     if (X.some(r => r.some(v => v == null || isNaN(v)))) return null;
-
     const R = this.hitungNormalisasi(X);
     const Y = this.hitungTerbobot(R, w);
     const J = this.hitungJarak(Y);
     const V = this.hitungPeringkat(J);
-
     return {
       id_penilaian: nid(), nis,
       bobot_c1: wr[0], bobot_c2: wr[1], bobot_c3: wr[2],
@@ -197,22 +281,17 @@ const PenilaianTOPSIS = {
       })).sort((a, b) => b.V - a.V)
     };
   },
-
   proses() {
     const n = v("ts");
     const w = [0, 1, 2].map(i => v("w" + i) === "" ? NaN : +v("w" + i));
-
     if (!n) return bad("Pilih siswa terlebih dahulu");
     if (w.some(x => isNaN(x) || x < 0)) return bad("Bobot tidak valid (harus angka ≥ 0)");
     if (w.reduce((a, b) => a + b, 0) === 0) return bad("Total bobot tidak boleh 0");
-
     const s = sisOf(n);
     if (!s.lat || !s.lng) return bad("Siswa belum mengisi titik lokasi rumah. Minta siswa melengkapi pendaftaran.");
     if (!s.jurusan) return bad("Siswa belum memilih jurusan.");
-
     const r = this.hitung(n, w);
     if (!r) return bad("Tidak ada alternatif valid. Pastikan siswa sudah mengajukan industri dengan jarak terpetakan & kuota tersedia.");
-
     DB.bobot = w;
     DB.pnl = DB.pnl.filter(x => x.nis !== n);
     DB.pnl.push(r);
@@ -285,21 +364,11 @@ const VW = {
     const s = mySis();
     return `<div class="card">
       <h2>📝 Form Pendaftaran PKL</h2>
-      <div class="g">
-        ${inp("NIS", "fn", s.nis, "readonly")}
-        ${inp("Nama Lengkap", "fm", s.nama)}
-      </div>
-      ${DB.jur.length
-        ? sel("Jurusan / Konsentrasi", "fj", DB.jur.map(j => [j.nama, j.nama]), s.jurusan)
-        : `<p class="mu">⚠️ Panitia Hubin belum mengisi data jurusan. Hubungi panitia dulu.</p>`}
-      <div class="g">
-        ${inp("Nilai Kompetensi (0–100)", "fv", s.nilai, 'type="number" min="0" max="100" placeholder="contoh: 85"')}
-        ${inp("No. Telepon", "fh", s.no_telepon, 'placeholder="08xxxxxxxxxx"')}
-      </div>
+      <div class="g">${inp("NIS", "fn", s.nis, "readonly")}${inp("Nama Lengkap", "fm", s.nama)}</div>
+      ${DB.jur.length ? sel("Jurusan / Konsentrasi", "fj", DB.jur.map(j => [j.nama, j.nama]), s.jurusan) : `<p class="mu">⚠️ Panitia Hubin belum mengisi data jurusan. Hubungi panitia dulu.</p>`}
+      <div class="g">${inp("Nilai Kompetensi (0–100)", "fv", s.nilai, 'type="number" min="0" max="100" placeholder="contoh: 85"')}${inp("No. Telepon", "fh", s.no_telepon, 'placeholder="08xxxxxxxxxx"')}</div>
       ${inp("Email Aktif", "fe", s.email, 'type="email" placeholder="nama@email.com"')}
-      <label>📄 Dokumen Nilai Kompetensi (PDF/JPG/PNG, maks 300 KB)
-        <input id="fd" type="file" accept=".pdf,.jpg,.jpeg,.png">
-      </label>
+      <label>📄 Dokumen Nilai Kompetensi (PDF/JPG/PNG, maks 300 KB)<input id="fd" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
       ${s.dok ? `<p class="mu">✅ Tersimpan: <b>${e(s.dok.nama)}</b> (upload ulang jika ingin ganti)</p>` : `<p class="mu">⚠️ Wajib upload dokumen nilai.</p>`}
       ${inp("Alamat Domisili (rumah)", "alamat", s.domisili, 'placeholder="Jl. ... No. ..."')}
       ${mapBox(s.lat, s.lng)}
@@ -335,51 +404,27 @@ const VW = {
     const ids = [...new Set(DB.aju.map(a => a.nis))].map(sisOf).filter(Boolean).sort((a, b) => b.nilai - a.nilai);
     const n = ids.find(s => s.nis === S.tsel) ? S.tsel : (ids[0] || {}).nis;
     const r = DB.pnl.find(x => x.nis === n);
-
-    let h = `<div class="card">
-      <h2>📊 Rekomendasi Penempatan (TOPSIS)</h2>
-      ${ids.length ? `
-        ${sel("Siswa (urut nilai kompetensi)", "ts", ids.map(s => [s.nis, `${s.nama} – ${s.jurusan || "?"} (nilai ${s.nilai || "-"})`]), n)}
+    let h = `<div class="card"><h2>📊 Rekomendasi Penempatan (TOPSIS)</h2>
+      ${ids.length ? `${sel("Siswa (urut nilai kompetensi)", "ts", ids.map(s => [s.nis, `${s.nama} – ${s.jurusan || "?"} (nilai ${s.nilai || "-"})`]), n)}
         <p class="mu" style="margin-bottom:8px">Bobot kriteria (bebas, akan dinormalisasi otomatis):</p>
-        <div class="g">
-          ${DB.bobot.map((x, i) => inp(KR[i], "w" + i, x, 'type="number" min="0" step="any"')).join("")}
-        </div>
-        <button type="button" onclick="PenilaianTOPSIS.proses()">⚙️ Hitung Rekomendasi</button>
-      ` : `<p class="mu">Belum ada siswa yang mengajukan lokasi.</p>`}
+        <div class="g">${DB.bobot.map((x, i) => inp(KR[i], "w" + i, x, 'type="number" min="0" step="any"')).join("")}</div>
+        <button type="button" onclick="PenilaianTOPSIS.proses()">⚙️ Hitung Rekomendasi</button>` : `<p class="mu">Belum ada siswa yang mengajukan lokasi.</p>`}
     </div>`;
-
     if (r) {
-      const I = k => indOf(k.id);
-      const N = r.rank.map(k => e(I(k).nama_industri));
-      const p = penOf(n);
-
+      const I = k => indOf(k.id), N = r.rank.map(k => e(I(k).nama_industri)), p = penOf(n);
       h += `<div class="card"><h3>🏆 Peringkat Rekomendasi</h3>`;
       r.rank.forEach((k, j) => {
         const pct = Math.max(0, Math.min(100, k.V * 100));
-        h += `<div class="it">
-          <div class="row"><b>#${j + 1} ${N[j]}</b><span class="chip">V = ${f2(k.V)}</span></div>
-          <div class="pg"><i style="width:${pct.toFixed(0)}%"></i></div>
-          <span class="mu">Bidang: ${e(I(k).bidang)} · Sisa kuota: ${k.X[1]} · Jarak: ${k.X[2]} km</span>
-        </div>`;
+        h += `<div class="it"><div class="row"><b>#${j + 1} ${N[j]}</b><span class="chip">V = ${f2(k.V)}</span></div><div class="pg"><i style="width:${pct.toFixed(0)}%"></i></div><span class="mu">Bidang: ${e(I(k).bidang)} · Sisa kuota: ${k.X[1]} · Jarak: ${k.X[2]} km</span></div>`;
       });
-
       if (p) h += `<p class="mu">✅ Siswa sudah memiliki penempatan (${p.status}).</p>`;
-      else h += `<div class="g">${inp("Tanggal Mulai", "tm", "", 'type="date"')}${inp("Tanggal Selesai", "tz", "", 'type="date"')}</div>
-        <button type="button" onclick="Penempatan.tetapkan('${n}')">📍 Tetapkan: ${N[0]}</button>`;
-      h += `</div>`;
-
-      h += `<div class="card"><details>
-        <summary style="cursor:pointer;font-weight:600;color:var(--accent)">🔍 Lihat Langkah Perhitungan TOPSIS</summary>
-        <h3>Matriks Keputusan (X)</h3>
-        ${tb(["Alternatif", "C1", "C2", "C3"], r.rank.map((k, j) => [N[j], ...k.X.map(f2)]))}
-        <h3>Matriks Normalisasi (R)</h3>
-        ${tb(["Alternatif", "C1", "C2", "C3"], r.rank.map((k, j) => [N[j], ...k.R.map(f2)]))}
-        <h3>Normalisasi Terbobot (Y)</h3>
-        ${tb(["Alternatif", "C1", "C2", "C3"], r.rank.map((k, j) => [N[j], ...k.Y.map(f2)]))}
-        <h3>Solusi Ideal (A+ / A−)</h3>
-        ${tb(["", "C1", "C2", "C3"], [["A+", ...r.Ap.map(f2)], ["A−", ...r.Am.map(f2)]])}
-        <h3>Jarak & Nilai Preferensi</h3>
-        ${tb(["Rank", "Industri", "D+", "D−", "V"], r.rank.map((k, j) => [j + 1, N[j], f2(k.dp), f2(k.dm), f2(k.V)]))}
+      else h += `<div class="g">${inp("Tanggal Mulai", "tm", "", 'type="date"')}${inp("Tanggal Selesai", "tz", "", 'type="date"')}</div><button type="button" onclick="Penempatan.tetapkan('${n}')">📍 Tetapkan: ${N[0]}</button>`;
+      h += `</div><div class="card"><details><summary style="cursor:pointer;font-weight:600;color:var(--accent)">🔍 Lihat Langkah Perhitungan TOPSIS</summary>
+        <h3>Matriks Keputusan (X)</h3>${tb(["Alternatif", "C1", "C2", "C3"], r.rank.map((k, j) => [N[j], ...k.X.map(f2)]))}
+        <h3>Matriks Normalisasi (R)</h3>${tb(["Alternatif", "C1", "C2", "C3"], r.rank.map((k, j) => [N[j], ...k.R.map(f2)]))}
+        <h3>Normalisasi Terbobot (Y)</h3>${tb(["Alternatif", "C1", "C2", "C3"], r.rank.map((k, j) => [N[j], ...k.Y.map(f2)]))}
+        <h3>Solusi Ideal (A+ / A−)</h3>${tb(["", "C1", "C2", "C3"], [["A+", ...r.Ap.map(f2)], ["A−", ...r.Am.map(f2)]])}
+        <h3>Jarak & Nilai Preferensi</h3>${tb(["Rank", "Industri", "D+", "D−", "V"], r.rank.map((k, j) => [j + 1, N[j], f2(k.dp), f2(k.dm), f2(k.V)]))}
       </details></div>`;
     }
     return h;
