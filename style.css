@@ -131,3 +131,31 @@ td:last-child button {
   font-size: 12px;
   border-radius: 6px;
 }
+@media print {
+  /* Menyembunyikan menu navigasi bawah dan tombol-tombol */
+  .nav, .np, .top, button, .card > button { 
+    display: none !important; 
+  }
+  /* Membuat background putih bersih dan menghilangkan bayangan kotak */
+  body, html { 
+    background: #fff !important; 
+    color: #000 !important;
+  }
+  .card { 
+    box-shadow: none !important; 
+    border: none !important; 
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .wrap { 
+    max-width: 100% !important; 
+    padding: 0 !important; 
+    margin: 0 !important;
+  }
+  /* Menyesuaikan ukuran huruf agar pas di kertas */
+  h2, h3, p, td, th { 
+    color: #000 !important; 
+  }
+}
