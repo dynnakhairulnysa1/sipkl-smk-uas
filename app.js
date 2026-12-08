@@ -132,8 +132,11 @@ const jarak = (s, i) => {
   if (isNaN(+s.lat) || isNaN(+s.lng) || isNaN(+i.lat) || isNaN(+i.lng)) return null;
   return hv(+s.lat, +s.lng, +i.lat, +i.lng);
 };
+
+// 🔥 FUNGSI SKOR BIDANG SUDAH DIMATIKAN (SELALU COCOK) 🔥
+const skorBidang = () => 1; 
+
 const sisa = i => i.kuota - DB.pen.filter(p => p.id_industri === i.id_industri && ["Disetujui", "Selesai"].includes(p.status)).length;
-const skorBidang = (i, j) => { if (!j) return 0; const l = j.bidang.split(",").map(x => x.trim().toLowerCase()).filter(Boolean), k = l.indexOf((i.bidang || "").trim().toLowerCase()); return k < 0 ? 0 : l.length - k };
 const gmaps = (a, b) => `<a href="https://www.google.com/maps?q=${a},${b}" target="_blank" rel="noopener">Buka di Google Maps</a>`;
 
 /* ================= PETA ================= */
