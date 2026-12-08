@@ -8,15 +8,7 @@
   let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
   let particles = [];
   const mouse = { x: null, y: null, radius: 160 };
-  const CONFIG = {
-    particleCount: 70,
-    maxSpeed: 0.35,
-    particleRadius: 1.8,
-    lineDistance: 130,
-    lineColor: "56, 189, 248",
-    dotColor: "56, 189, 248",
-    mouseLineColor: "147, 197, 253"
-  };
+  const CONFIG = { particleCount: 70, maxSpeed: 0.35, particleRadius: 1.8, lineDistance: 130, lineColor: "56, 189, 248", dotColor: "56, 189, 248", mouseLineColor: "147, 197, 253" };
   function resize() {
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = W * DPR; canvas.height = H * DPR;
@@ -28,12 +20,7 @@
     particles = [];
     const count = Math.min(CONFIG.particleCount, Math.floor((W * H) / 18000));
     for (let i = 0; i < count; i++) {
-      particles.push({
-        x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - 0.5) * CONFIG.maxSpeed,
-        vy: (Math.random() - 0.5) * CONFIG.maxSpeed,
-        r: Math.random() * CONFIG.particleRadius + 0.8
-      });
+      particles.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * CONFIG.maxSpeed, vy: (Math.random() - 0.5) * CONFIG.maxSpeed, r: Math.random() * CONFIG.particleRadius + 0.8 });
     }
   }
   function update() {
@@ -41,76 +28,95 @@
       p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > W) p.vx *= -1;
       if (p.y < 0 || p.y > H) p.vy *= -1;
-      if (mouse.x !== null) {
-        const dx = mouse.x - p.x, dy = mouse.y - p.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < mouse.radius && dist > 0) {
-          const force = (mouse.radius - dist) / mouse.radius;
-          p.x += (dx / dist) * force * 0.6;
-          p.y += (dy / dist) * force * 0.6;
-        }
-      }
     }
   }
   function draw() {
     ctx.clearRect(0, 0, W, H);
     for (let i = 0; i < particles.length; i++) {
       for (let j = i + 1; j < particles.length; j++) {
-        const a = particles[i], b = particles[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        const a = particles[i], b = particles[j], dist = Math.hypot(a.x - b.x, a.y - b.y);
         if (dist < CONFIG.lineDistance) {
           const alpha = 1 - dist / CONFIG.lineDistance;
           ctx.strokeStyle = `rgba(${CONFIG.lineColor}, ${alpha * 0.35})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        }
-      }
-    }
-    if (mouse.x !== null) {
-      for (const p of particles) {
-        const dist = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-        if (dist < mouse.radius) {
-          const alpha = 1 - dist / mouse.radius;
-          ctx.strokeStyle = `rgba(${CONFIG.mouseLineColor}, ${alpha * 0.5})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
     }
     for (const p of particles) {
-      ctx.beginPath();
-      ctx.fillStyle = `rgba(${CONFIG.dotColor}, 0.9)`;
-      ctx.shadowColor = `rgba(${CONFIG.dotColor}, 0.9)`;
-      ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.fillStyle = `rgba(${CONFIG.dotColor}, 0.9)`;
+      ctx.shadowColor = `rgba(${CONFIG.dotColor}, 0.9)`; ctx.shadowBlur = 8;
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
     ctx.shadowBlur = 0;
   }
   function loop() { update(); draw(); requestAnimationFrame(loop); }
-  window.addEventListener("resize", resize);
-  window.addEventListener("mousemove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-  window.addEventListener("mouseleave", () => { mouse.x = null; mouse.y = null; });
-  window.addEventListener("touchmove", e => {
-    if (e.touches[0]) { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }
-  }, { passive: true });
-  window.addEventListener("touchend", () => { mouse.x = null; mouse.y = null; });
-  resize(); loop();
+  window.addEventListener("resize", resize); resize(); loop();
 })();
 
-/* ================= KONFIGURASI ================= */
-const KEY = "sipkl_db_v2", KODE = "SMK-PKL-2026", MINLAP = 3;
+/* ================= AUTO-FILL DATABASE ================= */
+const KEY = "sipkl_db_v3"; 
+const KODE = "SMK-PKL-2026", MINLAP = 3;
+
+const SEED = {
+  jur: [
+    { id: 1, nama: "RPL", bidang: "Software, IT, Jaringan, Desain" },
+    { id: 2, nama: "TKJ", bidang: "Jaringan, IT, Hardware, Telekomunikasi" },
+    { id: 3, nama: "Multimedia", bidang: "Desain, Multimedia, Kreatif, Periklanan" },
+    { id: 4, nama: "Akuntansi", bidang: "Keuangan, Akuntansi, Administrasi, Pajak" },
+    { id: 5, nama: "BDP", bidang: "Bisnis, Retail, Marketing, Penjualan" },
+    { id: 6, nama: "OTKP", bidang: "Administrasi, Perkantoran, SDM, Sekretaris" }
+  ],
+  guru: [
+    { id_user: 101, nip: "1001", nama: "Ahmad Fauzi", mata_pelajaran: "TKJ", no_telepon: "08001xxx" },
+    { id_user: 102, nip: "1002", nama: "Siti Aminah", mata_pelajaran: "Akuntansi", no_telepon: "08002xxx" },
+    { id_user: 103, nip: "1003", nama: "Budi Santoso", mata_pelajaran: "RPL", no_telepon: "08003xxx" },
+    { id_user: 104, nip: "1004", nama: "Rina Wati", mata_pelajaran: "Multimedia", no_telepon: "08004xxx" },
+    { id_user: 105, nip: "1005", nama: "Hendra Gunawan", mata_pelajaran: "BDP", no_telepon: "08005xxx" },
+    { id_user: 106, nip: "1006", nama: "Dewi Lestari", mata_pelajaran: "OTKP", no_telepon: "08006xxx" },
+    { id_user: 107, nip: "1007", nama: "Rizky Pratama", mata_pelajaran: "TKJ", no_telepon: "08007xxx" },
+    { id_user: 108, nip: "1008", nama: "Lina Marlina", mata_pelajaran: "RPL", no_telepon: "08008xxx" }
+  ],
+  ind: [
+    { id_industri: 201, id_user: null, nama_industri: "PT. Telkom Indonesia", bidang: "IT, Telekomunikasi, Jaringan", alamat: "Jl. Raya Padang - Bukittinggi, Padang Panjang", lat: -0.4710, lng: 100.4120, kuota: 5 },
+    { id_industri: 202, id_user: null, nama_industri: "PT Sinar Retail", bidang: "Retail, Marketing, Bisnis", alamat: "Jl. Raya Batusangkar", lat: -0.4562, lng: 100.5842, kuota: 3 },
+    { id_industri: 203, id_user: null, nama_industri: "CV Media Kreatif", bidang: "Multimedia, Desain, Periklanan", alamat: "Jl. Lintas Sumatera, Painan", lat: -1.3515, lng: 100.5782, kuota: 3 },
+    { id_industri: 204, id_user: null, nama_industri: "Bank Nagari", bidang: "Keuangan, Akuntansi, Administrasi", alamat: "Jl. Sudirman, Bukittinggi", lat: -0.3055, lng: 100.3691, kuota: 2 },
+    { id_industri: 205, id_user: null, nama_industri: "CV Software House", bidang: "Software, IT", alamat: "Jl. Raya Solok", lat: -0.7893, lng: 100.6543, kuota: 4 }
+  ],
+  sis: [
+    { id_user: 301, nis: "2524227", nama: "Dynna Khairul Nysa", jurusan: "RPL", domisili: "Pesisir Selatan", lat: -1.25, lng: 100.5, no_telepon: "0901xxx", email: "dynna@gmail.com", nilai: 75, dok: { nama: "dok.png", data: "dummy" } },
+    { id_user: 302, nis: "2524001", nama: "Budi Santoso", jurusan: "TKJ", domisili: "Padang", lat: -0.93, lng: 100.43, no_telepon: "0902xxx", email: "budi@gmail.com", nilai: 90, dok: { nama: "dok.png", data: "dummy" } },
+    { id_user: 303, nis: "2524002", nama: "Citra Kirana", jurusan: "Multimedia", domisili: "Padang", lat: -0.925, lng: 100.36, no_telepon: "0903xxx", email: "citra@gmail.com", nilai: 88, dok: { nama: "dok.png", data: "dummy" } },
+    { id_user: 304, nis: "2524003", nama: "Dodi Pratama", jurusan: "Akuntansi", domisili: "Padang", lat: -0.94, lng: 100.35, no_telepon: "0904xxx", email: "dodi@gmail.com", nilai: 86, dok: { nama: "dok.png", data: "dummy" } }
+  ]
+};
+
+const SEED_USERS = [
+  { id_user: 1, username: "hubin", password: "1234", role: "Panitia Hubin", nama: "Dewi Sari, S.Pd", status: "Aktif" },
+  { id_user: 2, username: "123456", password: "123456", role: "Kepala Sekolah", nama: "Drs. H. Ahmad", status: "Aktif" },
+  ...SEED.guru.map(g => ({ id_user: g.id_user, username: g.nip, password: g.nip, role: "Guru Pembimbing", nama: g.nama, status: "Aktif" })),
+  ...SEED.sis.map(s => ({ id_user: s.id_user, username: s.nis, password: "1234", role: "Siswa", nama: s.nama, status: "Aktif" }))
+];
+
+const SEED_AJU = [
+  { id: 1, nis: "2524001", id_industri: 201, jarak: 70.5, tanggal: "2026-12-08", status: "Pengajuan Diterima" }, 
+  { id: 2, nis: "2524227", id_industri: 201, jarak: 150.0, tanggal: "2026-12-08", status: "Pengajuan Diterima" },
+  { id: 3, nis: "2524002", id_industri: 203, jarak: 15.2, tanggal: "2026-12-08", status: "Pengajuan Diterima" },
+  { id: 4, nis: "2524003", id_industri: 204, jarak: 80.1, tanggal: "2026-12-08", status: "Pengajuan Diterima" }
+];
+
+let DB = (() => { 
+  try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) return x } catch (x) { }
+  return { u: SEED_USERS, sis: SEED.sis, guru: SEED.guru, ind: SEED.ind, jur: SEED.jur, aju: SEED_AJU, pnl: [], pen: [], bobot: [40, 30, 30], seq: 1000 } 
+})();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)) } catch (x) { msg("Penyimpanan penuh", 1) } };
+const nid = () => DB.seq++;
+
+/* ================= STATE & UTILS ================= */
 const RL = { S: "Siswa", H: "Panitia Hubin", G: "Guru Pembimbing", I: "Industri", K: "Kepala Sekolah" };
 const CHIP = { "Siswa": "Siswa", "Panitia Hubin": "Hubin", "Guru Pembimbing": "Guru", "Industri": "Industri", "Kepala Sekolah": "Kepsek" };
 const UL = { "Siswa": "NIS", "Panitia Hubin": "Username", "Guru Pembimbing": "NIP", "Industri": "Username", "Kepala Sekolah": "NIP" };
-const REX = { "Siswa": [["Email Aktif", "re"]], "Guru Pembimbing": [["Mata Pelajaran", "rm"], ["No. Telepon", "rt"]], "Panitia Hubin": [["Kode Panitia", "rk"]], "Kepala Sekolah": [["Kode Verifikasi Sekolah", "rk"]], "Industri": [] };
 const KR = ["C1 Kesesuaian Bidang (benefit)", "C2 Sisa Kuota (benefit)", "C3 Jarak Domisili (cost)"];
-
-/* ================= DATABASE ================= */
-let DB = (() => { try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) return x } catch (x) { } return { u: [], sis: [], guru: [], ind: [], jur: [], aju: [], pnl: [], pen: [], bobot: [40, 30, 30], seq: 1 } })();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)) } catch (x) { msg("Penyimpanan penuh, kurangi ukuran dokumen", 1) } };
-const nid = () => DB.seq++;
-
-/* ================= STATE ================= */
 const S = { me: null, view: "home", msg: null, splash: 1, reg: 0, lrole: "Siswa", rrole: "Siswa", edit: 0, lap: 0, mk: [], f: {}, tsel: "" };
 const $ = i => document.getElementById(i), v = i => $(i) ? $(i).value.trim() : "";
 const e = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -123,28 +129,17 @@ const msg = (t, x) => { S.msg = { t, e: x } }, bad = t => { cap(); msg(t, 1); re
 const go = x => { S.view = x; S.msg = null; S.f = {}; S.edit = 0; S.mk = []; render() };
 const mySis = () => DB.sis.find(x => x.id_user === S.me.id_user), myGuru = () => DB.guru.find(x => x.id_user === S.me.id_user), myInd = () => DB.ind.find(x => x.id_user === S.me.id_user);
 const sisOf = n => DB.sis.find(x => x.nis === n), indOf = i => DB.ind.find(x => x.id_industri === +i), jurOf = n => DB.jur.find(x => x.nama === n), penOf = n => DB.pen.find(x => x.nis === n && x.status !== "Ditolak");
-
-/* ================= UTILITAS ================= */
 const hv = (a, b, c, d) => { const r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return +(12742 * Math.asin(Math.sqrt(h))).toFixed(1) };
-const jarak = (s, i) => {
-  if (!s || !i) return null;
-  if (s.lat == null || s.lng == null || i.lat == null || i.lng == null) return null;
-  if (isNaN(+s.lat) || isNaN(+s.lng) || isNaN(+i.lat) || isNaN(+i.lng)) return null;
-  return hv(+s.lat, +s.lng, +i.lat, +i.lng);
-};
-
-// 🔥 FUNGSI SKOR BIDANG SUDAH DIMATIKAN (SELALU COCOK) 🔥
+const jarak = (s, i) => { if (!s || !i || s.lat == null || i.lat == null) return null; return hv(+s.lat, +s.lng, +i.lat, +i.lng); };
 const skorBidang = () => 1; 
-
 const sisa = i => i.kuota - DB.pen.filter(p => p.id_industri === i.id_industri && ["Disetujui", "Selesai"].includes(p.status)).length;
 const gmaps = (a, b) => `<a href="https://www.google.com/maps?q=${a},${b}" target="_blank" rel="noopener">Buka di Google Maps</a>`;
 
 /* ================= PETA ================= */
 let MAP, MK;
-const mapBox = (la, ln, ro) => `<div id="map"></div>${ro ? "" : `<div class="g">${inp("Latitude", "lat", la ?? "")}${inp("Longitude", "lng", ln ?? "")}</div><button type="button" onclick="cari()">🔍 Cari alamat di peta</button><button type="button" onclick="lokasiSaya()">📍 Gunakan lokasi saya</button><p class="mu">Klik peta atau geser pin untuk menyesuaikan titik lokasi.</p>`}`;
+const mapBox = (la, ln, ro) => `<div id="map"></div>${ro ? "" : `<div class="g">${inp("Latitude", "lat", la ?? "")}${inp("Longitude", "lng", ln ?? "")}</div><button type="button" onclick="cari()">🔍 Cari alamat</button><button type="button" onclick="lokasiSaya()">📍 Gunakan lokasi saya</button><p class="mu">Klik peta atau geser pin.</p>`}`;
 function peta() {
-  const el = $("map"); if (!el) return;
-  if (!window.L) { el.innerHTML = '<p class="mu" style="padding:12px">Peta memerlukan koneksi internet (OpenStreetMap). Isi koordinat secara manual atau periksa koneksi.</p>'; return }
+  const el = $("map"); if (!el || !window.L) return;
   const la = v("lat"), ln = v("lng"), has = la !== "" && !isNaN(+la), edit = !!$("lat");
   MAP = L.map(el).setView(has ? [+la, +ln] : (S.mk[0] ? [S.mk[0].lat, S.mk[0].lng] : [-0.9471, 100.4172]), has || S.mk.length ? 14 : 12);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(MAP); MK = null;
@@ -156,8 +151,8 @@ function pin(a, b, q) {
   if ($("lat")) { $("lat").value = a.toFixed(6); $("lng").value = b.toFixed(6) }
   if (!window.L || !MAP) return; if (MK) MK.setLatLng([a, b]); else MK = L.marker([a, b], { draggable: true }).addTo(MAP).on("dragend", x => { const p = x.target.getLatLng(); pin(p.lat, p.lng, 1) }); if (!q) MAP.setView([a, b], 16)
 }
-async function cari() { const q = v("alamat"); if (!q) return alert("Isi alamat terlebih dahulu"); try { const r = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q))).json(); r[0] ? pin(+r[0].lat, +r[0].lon) : alert("Alamat tidak ditemukan, klik langsung pada peta") } catch (x) { alert("Gagal mencari alamat. Periksa koneksi internet.") } }
-function lokasiSaya() { navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => pin(p.coords.latitude, p.coords.longitude), () => alert("Izin lokasi ditolak atau tidak tersedia"), { enableHighAccuracy: true }) : alert("Browser tidak mendukung geolokasi") }
+async function cari() { const q = v("alamat"); if (!q) return alert("Isi alamat"); const r = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(q))).json(); r[0] ? pin(+r[0].lat, +r[0].lon) : alert("Alamat tidak ditemukan"); }
+function lokasiSaya() { navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => pin(p.coords.latitude, p.coords.longitude), () => alert("Izin lokasi ditolak")) : alert("Browser tidak mendukung"); }
 
 /* ================= AKTOR ================= */
 const User = {
@@ -169,69 +164,41 @@ const User = {
     if (a.status !== "Aktif") return bad("Akun belum diverifikasi Panitia Hubin");
     S.me = a; S.view = "home"; S.f = {}; S.msg = null; render()
   },
-  logout() { S.me = null; S.f = {}; S.msg = null; render() },
-  daftar() {
-    const r = S.rrole, n = v("rn"), u = v("ru"), p = v("rp");
-    if (!n || !u || !p || REX[r].some(x => !v(x[1]))) return bad("Data registrasi belum lengkap");
-    if (DB.u.some(x => x.role === r && x.username === u)) return bad(UL[r] + " sudah terdaftar");
-    if ((r === RL.H || r === RL.K) && v("rk") !== KODE) return bad("Kode verifikasi sekolah salah");
-    const st = r === RL.G || r === RL.I ? "Menunggu" : "Aktif", id = nid(); DB.u.push({ id_user: id, username: u, password: p, role: r, nama: n, status: st });
-    if (r === RL.S) DB.sis.push({ id_user: id, nis: u, nama: n, jurusan: "", domisili: "", lat: null, lng: null, no_telepon: "", email: v("re"), nilai: "", dok: null });
-    if (r === RL.G) DB.guru.push({ id_user: id, nip: u, nama: n, mata_pelajaran: v("rm"), no_telepon: v("rt") });
-    if (r === RL.I) DB.ind.push({ id_industri: nid(), id_user: id, nama_industri: n, bidang: "", alamat: "", lat: null, lng: null, kuota: 0 });
-    save(); S.reg = 0; S.lrole = r; S.f = {}; ok(st === "Menunggu" ? "Registrasi berhasil. Menunggu verifikasi Panitia Hubin" : "Registrasi berhasil, silakan login")
-  },
-  verifikasiAkun(id, y) {
-    const a = DB.u.find(x => x.id_user === id);
-    if (y) a.status = "Aktif"; else { DB.u = DB.u.filter(x => x !== a); DB.guru = DB.guru.filter(x => x.id_user !== id); DB.ind = DB.ind.filter(x => x.id_user !== id) }
-    save(); ok(y ? "Akun diverifikasi" : "Akun ditolak")
-  }
+  logout() { S.me = null; S.f = {}; S.msg = null; render() }
 };
 
 const Siswa = {
-  async daftarPKL() {
-    const s = mySis(); 
-    let f = $("fd") ? $("fd").files[0] : null; 
-    let dok = s.dok;
-    if (f) { if (f.size > 307200) return bad("Ukuran dokumen maksimal 300 KB"); dok = { nama: f.name, data: await new Promise(r => { const x = new FileReader(); x.onload = () => r(x.result); x.readAsDataURL(f) }) } }
-    const o = { nama: v("fm"), jurusan: v("fj"), nilai: v("fv"), no_telepon: v("fh"), email: v("fe"), domisili: v("alamat"), lat: v("lat") === "" ? null : +v("lat"), lng: v("lng") === "" ? null : +v("lng") };
-    if (!o.nama || !o.jurusan || o.nilai === "" || +o.nilai < 0 || +o.nilai > 100 || !o.no_telepon || !o.email || !o.domisili || o.lat == null || isNaN(o.lat) || isNaN(o.lng) || !dok)
-      return bad("Data belum lengkap: nama, jurusan, nilai (0-100), dokumen nilai, telepon, email, alamat dan titik lokasi rumah wajib diisi");
-    Object.assign(s, o, { nilai: +o.nilai, dok }); S.me.nama = o.nama; save(); ok("Pendaftaran Berhasil")
-  },
   ajukanLokasi() {
     const s = mySis(), i = indOf(v("fi"));
     if (!i) return bad("Belum ada industri mitra");
     if (penOf(s.nis)) return bad("Anda sudah memiliki penempatan");
-    if (!Industri.cekBidang(i, jurOf(s.jurusan))) return bad("Bidang Tidak Sesuai – pilih industri lain");
     if (!Industri.cekKuota(i)) return bad("Kuota Penuh – pilih industri lain");
-    const j = jarak(s, i); if (j == null) return bad("Lokasi industri belum dipetakan – pilih industri lain");
-    if (DB.aju.some(a => a.nis === s.nis && a.id_industri === i.id_industri)) return bad("Industri ini sudah Anda ajukan");
-    DB.aju.push({ id: nid(), nis: s.nis, id_industri: i.id_industri, jarak: j, tanggal: hr(), status: "Pengajuan Diterima" }); save(); ok("Pengajuan Diterima – jarak domisili ke industri " + j + " km")
+    const j = jarak(s, i); if (j == null) return bad("Lokasi industri belum dipetakan");
+    DB.aju.push({ id: nid(), nis: s.nis, id_industri: i.id_industri, jarak: j, tanggal: hr(), status: "Pengajuan Diterima" }); save(); ok("Pengajuan Diterima – jarak " + j + " km")
   },
   tambahKegiatan(id) {
     const p = DB.pen.find(x => x.id_penempatan === id), t = v("kt"), k = v("kk");
-    if (!t || !k) return bad("Tanggal dan uraian kegiatan wajib diisi"); p.kegiatan.push({ tgl: t, isi: k }); save(); ok("Kegiatan dicatat")
+    if (!t || !k) return bad("Tanggal dan uraian wajib diisi"); p.kegiatan.push({ tgl: t, isi: k }); save(); ok("Kegiatan dicatat")
   }
 };
 
 const GuruPembimbing = {
   pantauSiswa(id) {
     const p = DB.pen.find(x => x.id_penempatan === id), c = v("c" + id); if (!c) return bad("Catatan wajib diisi");
-    p.log.push({ tgl: hr(), jenis: v("j" + id), isi: c }); save(); ok("Catatan " + v("j" + id).toLowerCase() + " tersimpan")
+    p.log.push({ tgl: hr(), jenis: v("j" + id), isi: c }); save(); ok("Catatan tersimpan")
   },
   inputNilai(id) {
     const p = DB.pen.find(x => x.id_penempatan === id), n = v("n" + id);
-    if (p.kegiatan.length < MINLAP) return bad("Laporan Belum Lengkap – siswa harus mengisi minimal " + MINLAP + " laporan kegiatan (baru " + p.kegiatan.length + ")");
-    if (n === "" || +n < 0 || +n > 100) return bad("Nilai PKL harus 0 sampai 100"); p.nilai = +n; p.status = "Selesai"; save(); ok("Nilai PKL tersimpan – laporan siap diunduh")
+    if (p.kegiatan.length < MINLAP) return bad("Laporan Belum Lengkap – minimal " + MINLAP + " laporan kegiatan");
+    if (n === "" || +n < 0 || +n > 100) return bad("Nilai PKL harus 0-100"); p.nilai = +n; p.status = "Selesai"; save(); ok("Nilai tersimpan – laporan siap diunduh")
   }
 };
 
 const Industri = {
-  cekKuota: i => sisa(i) > 0, cekBidang: (i, j) => skorBidang(i, j) > 0,
+  cekKuota: i => sisa(i) > 0, 
   simpan() {
     const o = { nama_industri: v("in"), bidang: v("ib"), kuota: +v("ik"), alamat: v("alamat"), lat: v("lat") === "" ? null : +v("lat"), lng: v("lng") === "" ? null : +v("lng") };
-    if (!o.nama_industri || !o.bidang || v("ik") === "" || o.kuota < 0 || !o.alamat || o.lat == null || isNaN(o.lat) || isNaN(o.lng)) return bad("Data industri belum lengkap (nama, bidang, kuota, alamat dan titik lokasi di peta)");
+    if (!o.nama_industri || !o.bidang || v("ik") === "" || o.kuota < 0 || !o.alamat || o.lat == null || isNaN(o.lat) || isNaN(o.lng)) return bad("Data industri belum lengkap");
     const r = S.me.role === RL.I ? myInd() : DB.ind.find(x => x.id_industri === S.edit);
     r ? Object.assign(r, o) : DB.ind.push({ id_industri: nid(), id_user: null, ...o }); S.edit = 0; save(); ok("Data industri tersimpan")
   }
@@ -239,107 +206,57 @@ const Industri = {
 
 /* ================= TOPSIS ================= */
 const PenilaianTOPSIS = {
-  hitungNormalisasi(X) {
-    const n = [0, 1, 2].map(j => {
-      const sum = X.reduce((a, r) => a + (r[j] ** 2), 0);
-      return Math.sqrt(sum) || 1;
-    });
-    return X.map(r => r.map((x, j) => x / n[j]));
-  },
+  hitungNormalisasi(X) { const n = [0, 1, 2].map(j => { const sum = X.reduce((a, r) => a + (r[j] ** 2), 0); return Math.sqrt(sum) || 1; }); return X.map(r => r.map((x, j) => x / n[j])); },
   hitungTerbobot: (R, w) => R.map(r => r.map((x, j) => x * w[j])),
   hitungJarak(Y) {
-    const B = [1, 1, 0];
-    const c = j => Y.map(r => r[j]);
+    const B = [1, 1, 0]; const c = j => Y.map(r => r[j]);
     const Ap = [0, 1, 2].map(j => B[j] ? Math.max(...c(j)) : Math.min(...c(j)));
     const Am = [0, 1, 2].map(j => B[j] ? Math.min(...c(j)) : Math.max(...c(j)));
     const d = A => Y.map(r => Math.sqrt(r.reduce((a, y, j) => a + (y - A[j]) ** 2, 0)));
     return { Ap, Am, dp: d(Ap), dm: d(Am) };
   },
-  hitungPeringkat: J => J.dp.map((p, k) => {
-    const total = p + J.dm[k];
-    return total === 0 ? 0 : J.dm[k] / total;
-  }),
+  hitungPeringkat: J => J.dp.map((p, k) => { const total = p + J.dm[k]; return total === 0 ? 0 : J.dm[k] / total; }),
   hitung(nis, wr) {
-    const s = sisOf(nis);
-    if (!s) return null;
-    const sw = wr.reduce((a, b) => a + b, 0) || 1;
-    const w = wr.map(x => x / sw);
-    const al = DB.aju.filter(a => a.nis === nis)
-      .map(a => ({ i: indOf(a.id_industri), j: a.jarak }))
-      .filter(x => x.i && Industri.cekKuota(x.i) && jarak(s, x.i) !== null);
+    const s = sisOf(nis); if (!s) return null;
+    const sw = wr.reduce((a, b) => a + b, 0) || 1, w = wr.map(x => x / sw);
+    const al = DB.aju.filter(a => a.nis === nis).map(a => ({ i: indOf(a.id_industri), j: a.jarak })).filter(x => x.i && Industri.cekKuota(x.i) && jarak(s, x.i) !== null);
     if (!al.length) return null;
     const jr = jurOf(s.jurusan);
-    const X = al.map(x => [skorBidang(x.i, jr), sisa(x.i), jarak(s, x.i) ?? x.j]);
+    const X = al.map(x => [skorBidang(), sisa(x.i), jarak(s, x.i) ?? x.j]);
     if (X.some(r => r.some(v => v == null || isNaN(v)))) return null;
-    const R = this.hitungNormalisasi(X);
-    const Y = this.hitungTerbobot(R, w);
-    const J = this.hitungJarak(Y);
-    const V = this.hitungPeringkat(J);
-    return {
-      id_penilaian: nid(), nis,
-      bobot_c1: wr[0], bobot_c2: wr[1], bobot_c3: wr[2],
-      Ap: J.Ap, Am: J.Am, tgl: hr(),
-      rank: al.map((x, k) => ({
-        id: x.i.id_industri,
-        X: X[k], R: R[k], Y: Y[k],
-        dp: J.dp[k], dm: J.dm[k], V: V[k]
-      })).sort((a, b) => b.V - a.V)
-    };
+    const R = this.hitungNormalisasi(X), Y = this.hitungTerbobot(R, w), J = this.hitungJarak(Y), V = this.hitungPeringkat(J);
+    return { id_penilaian: nid(), nis, bobot_c1: wr[0], bobot_c2: wr[1], bobot_c3: wr[2], Ap: J.Ap, Am: J.Am, tgl: hr(), rank: al.map((x, k) => ({ id: x.i.id_industri, X: X[k], R: R[k], Y: Y[k], dp: J.dp[k], dm: J.dm[k], V: V[k] })).sort((a, b) => b.V - a.V) };
   },
   proses() {
-    const n = v("ts");
-    const w = [0, 1, 2].map(i => v("w" + i) === "" ? NaN : +v("w" + i));
+    const n = v("ts"), w = [0, 1, 2].map(i => v("w" + i) === "" ? NaN : +v("w" + i));
     if (!n) return bad("Pilih siswa terlebih dahulu");
-    if (w.some(x => isNaN(x) || x < 0)) return bad("Bobot tidak valid (harus angka ≥ 0)");
-    if (w.reduce((a, b) => a + b, 0) === 0) return bad("Total bobot tidak boleh 0");
-    const s = sisOf(n);
-    if (!s.lat || !s.lng) return bad("Siswa belum mengisi titik lokasi rumah. Minta siswa melengkapi pendaftaran.");
-    if (!s.jurusan) return bad("Siswa belum memilih jurusan.");
+    if (w.some(x => isNaN(x) || x < 0) || w.reduce((a, b) => a + b, 0) === 0) return bad("Bobot tidak valid");
     const r = this.hitung(n, w);
-    if (!r) return bad("Tidak ada alternatif valid. Pastikan siswa sudah mengajukan industri dengan jarak terpetakan & kuota tersedia.");
-    DB.bobot = w;
-    DB.pnl = DB.pnl.filter(x => x.nis !== n);
-    DB.pnl.push(r);
-    S.tsel = n;
-    save();
-    ok("✅ Perhitungan TOPSIS selesai – " + r.rank.length + " alternatif diperingkat");
+    if (!r) return bad("Tidak ada alternatif valid. Pastikan siswa sudah mengajukan industri.");
+    DB.bobot = w; DB.pnl = DB.pnl.filter(x => x.nis !== n); DB.pnl.push(r); S.tsel = n; save(); ok("✅ Perhitungan TOPSIS selesai");
   }
 };
 
 const Penempatan = {
   tetapkan(n) {
     const r = DB.pnl.find(x => x.nis === n), m = v("tm"), z = v("tz");
-    if (!r) return bad("Hitung rekomendasi terlebih dahulu"); if (!m || !z || z <= m) return bad("Tanggal mulai dan selesai belum valid");
+    if (!r) return bad("Hitung rekomendasi dulu"); if (!m || !z || z <= m) return bad("Tanggal mulai/selesai belum valid");
     if (penOf(n)) return bad("Siswa sudah memiliki penempatan");
     DB.pen.push({ id_penempatan: nid(), nis: n, id_industri: r.rank[0].id, V: r.rank[0].V, tanggal_mulai: m, tanggal_selesai: z, status: "Diusulkan", guru: null, log: [], kegiatan: [], nilai: null }); save(); ok("Penempatan Disimpan, menunggu validasi Kepala Sekolah")
   },
-  validasiPenempatan(id, y) {
-    const p = DB.pen.find(x => x.id_penempatan === id);
-    if (y && !Industri.cekKuota(indOf(p.id_industri))) return bad("Kuota industri sudah penuh");
-    p.status = y ? "Disetujui" : "Ditolak"; save(); ok(y ? "Penempatan disetujui" : "Penempatan ditolak")
-  },
-  tetapkanGuru(id) { const p = DB.pen.find(x => x.id_penempatan === id), g = v("g" + id); if (!g) return bad("Pilih guru pembimbing"); p.guru = g; save(); ok("Guru pembimbing ditetapkan") },
+  validasiPenempatan(id, y) { const p = DB.pen.find(x => x.id_penempatan === id); p.status = y ? "Disetujui" : "Ditolak"; save(); ok(y ? "Penempatan disetujui" : "Penempatan ditolak") },
+  tetapkanGuru(id) { const p = DB.pen.find(x => x.id_penempatan === id), g = v("g" + id); if (!g) return bad("Pilih guru"); p.guru = g; save(); ok("Guru ditetapkan") },
   cetakLaporan(id) { S.lap = id; go("cetak") }
 };
 
 /* ================= FUNGSI MASTER ================= */
-function tambahJur() {
-  const n = v("jn"), b = v("jb"); if (!n || !b) return bad("Nama jurusan dan bidang industri wajib diisi");
-  if (DB.jur.some(j => j.nama.toLowerCase() === n.toLowerCase())) return bad("Jurusan sudah ada"); DB.jur.push({ id: nid(), nama: n, bidang: b }); save(); ok("Jurusan ditambahkan")
-}
-function hapusJur(id) { const j = DB.jur.find(x => x.id === id); if (DB.sis.some(s => s.jurusan === j.nama)) return bad("Jurusan masih dipakai siswa"); DB.jur = DB.jur.filter(x => x !== j); save(); ok("Jurusan dihapus") }
-function tambahGuru() {
-  const o = { nama: v("gn"), nip: v("gp"), mata_pelajaran: v("gm"), no_telepon: v("gt") };
-  if (Object.values(o).some(x => !x)) return bad("Data guru belum lengkap"); if (DB.u.some(x => x.role === RL.G && x.username === o.nip)) return bad("NIP sudah terdaftar");
-  const id = nid(); DB.u.push({ id_user: id, username: o.nip, password: o.nip, role: RL.G, nama: o.nama, status: "Aktif" }); DB.guru.push({ id_user: id, ...o }); save(); ok("Guru ditambahkan. Password awal = NIP")
-}
-function hapusGuru(id) { const g = DB.guru.find(x => x.id_user === id); if (DB.pen.some(p => p.guru === g.nip)) return bad("Guru masih membimbing siswa"); DB.guru = DB.guru.filter(x => x !== g); DB.u = DB.u.filter(x => x.id_user !== id); save(); ok("Guru dihapus") }
-function hapusInd(id) {
-  if (DB.aju.some(a => a.id_industri === id) || DB.pen.some(p => p.id_industri === id)) return bad("Industri sudah dipakai pengajuan/penempatan");
-  const i = indOf(id); DB.ind = DB.ind.filter(x => x !== i); if (i.id_user) DB.u = DB.u.filter(x => x.id_user !== i.id_user); save(); ok("Industri dihapus")
-}
+function tambahJur() { const n = v("jn"), b = v("jb"); if (!n || !b) return bad("Nama & bidang wajib diisi"); DB.jur.push({ id: nid(), nama: n, bidang: b }); save(); ok("Jurusan ditambahkan") }
+function hapusJur(id) { DB.jur = DB.jur.filter(x => x.id !== id); save(); ok("Jurusan dihapus") }
+function tambahGuru() { const o = { nama: v("gn"), nip: v("gp"), mata_pelajaran: v("gm"), no_telepon: v("gt") }; if (Object.values(o).some(x => !x)) return bad("Data belum lengkap"); const id = nid(); DB.u.push({ id_user: id, username: o.nip, password: o.nip, role: RL.G, nama: o.nama, status: "Aktif" }); DB.guru.push({ id_user: id, ...o }); save(); ok("Guru ditambahkan") }
+function hapusGuru(id) { DB.guru = DB.guru.filter(x => x.id_user !== id); DB.u = DB.u.filter(x => x.id_user !== id); save(); ok("Guru dihapus") }
+function hapusInd(id) { DB.ind = DB.ind.filter(x => x.id_industri !== id); save(); ok("Industri dihapus") }
 
-/* ================= MENU ================= */
+/* ================= MENU & VIEW ================= */
 const MENU = {
   "Siswa": [["daftar", "Pendaftaran PKL", "📝"], ["ajukan", "Pengajuan Lokasi", "🏢"], ["hasil", "Hasil Penempatan", "🎯"], ["kegiatan", "Laporan Kegiatan", "🗒️"]],
   "Panitia Hubin": [["verif", "Verifikasi Akun", "✔️"], ["jurusan", "Data Jurusan", "🎓"], ["industri", "Data Industri", "🏭"], ["guru", "Data Guru", "🧑‍🏫"], ["topsis", "Rekomendasi TOPSIS", "📊"], ["penempatan", "Penempatan & Guru", "📍"]],
@@ -347,39 +264,12 @@ const MENU = {
   "Kepala Sekolah": [["setuju", "Validasi Penempatan", "🖋️"]],
   "Industri": [["profil", "Profil & Kuota", "🏭"], ["siswaind", "Siswa PKL", "👥"]]
 };
-
-const LOGO = `<svg viewBox="0 0 100 100" width="70" height="70" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-    <stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" /><stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:1" />
-  </linearGradient></defs>
-  <rect x="10" y="10" width="80" height="80" rx="15" fill="rgba(30, 41, 59, 0.8)" stroke="url(#cyberGrad)" stroke-width="4"/>
-  <text x="50" y="62" font-family="'Poppins', sans-serif" font-size="28" font-weight="800" fill="url(#cyberGrad)" text-anchor="middle" letter-spacing="1">SIPKL</text>
-</svg>`;
-
+const LOGO = `<svg viewBox="0 0 100 100" width="70" height="70" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cyberGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#38bdf8;stop-opacity:1" /><stop offset="100%" style="stop-color:#0ea5e9;stop-opacity:1" /></linearGradient></defs><rect x="10" y="10" width="80" height="80" rx="15" fill="rgba(30, 41, 59, 0.8)" stroke="url(#cyberGrad)" stroke-width="4"/><text x="50" y="62" font-family="'Poppins', sans-serif" font-size="28" font-weight="800" fill="url(#cyberGrad)" text-anchor="middle" letter-spacing="1">SIPKL</text></svg>`;
 const nm = p => e(sisOf(p.nis).nama), inm = p => e(indOf(p.id_industri).nama_industri);
-const indForm = (r, t) => {
-  const bl = [...new Set([...DB.ind.map(i => i.bidang), ...DB.jur.flatMap(j => j.bidang.split(",").map(x => x.trim()))].filter(Boolean))];
-  return `<div class="card"><h2>${t}</h2><div class="g">${inp("Nama Industri", "in", r.nama_industri)}${inp("Bidang Usaha", "ib", r.bidang, 'list="bl"')}${inp("Kuota PKL", "ik", r.kuota, 'type="number" min="0"')}</div>
-  <datalist id="bl">${bl.map(b => `<option value="${e(b)}">`).join("")}</datalist>${inp("Alamat Industri", "alamat", r.alamat)}${mapBox(r.lat, r.lng)}<button type="button" onclick="Industri.simpan()">Simpan</button></div>`
-};
+const indForm = (r, t) => `<div class="card"><h2>${t}</h2><div class="g">${inp("Nama Industri", "in", r.nama_industri)}${inp("Bidang Usaha", "ib", r.bidang)}${inp("Kuota PKL", "ik", r.kuota, 'type="number" min="0"')}</div>${inp("Alamat Industri", "alamat", r.alamat)}${mapBox(r.lat, r.lng)}<button type="button" onclick="Industri.simpan()">Simpan</button></div>`;
 
-/* ================= VIEW ================= */
 const VW = {
-  daftar() {
-    const s = mySis();
-    return `<div class="card">
-      <h2>📝 Form Pendaftaran PKL</h2>
-      <div class="g">${inp("NIS", "fn", s.nis, "readonly")}${inp("Nama Lengkap", "fm", s.nama)}</div>
-      ${DB.jur.length ? sel("Jurusan / Konsentrasi", "fj", DB.jur.map(j => [j.nama, j.nama]), s.jurusan) : `<p class="mu">⚠️ Panitia Hubin belum mengisi data jurusan. Hubungi panitia dulu.</p>`}
-      <div class="g">${inp("Nilai Kompetensi (0–100)", "fv", s.nilai, 'type="number" min="0" max="100" placeholder="contoh: 85"')}${inp("No. Telepon", "fh", s.no_telepon, 'placeholder="08xxxxxxxxxx"')}</div>
-      ${inp("Email Aktif", "fe", s.email, 'type="email" placeholder="nama@email.com"')}
-      <label>📄 Dokumen Nilai Kompetensi (PDF/JPG/PNG, maks 300 KB)<input id="fd" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
-      ${s.dok ? `<p class="mu">✅ Tersimpan: <b>${e(s.dok.nama)}</b> (upload ulang jika ingin ganti)</p>` : `<p class="mu">⚠️ Wajib upload dokumen nilai.</p>`}
-      ${inp("Alamat Domisili (rumah)", "alamat", s.domisili, 'placeholder="Jl. ... No. ..."')}
-      ${mapBox(s.lat, s.lng)}
-      <button type="button" onclick="Siswa.daftarPKL()">💾 Simpan Pendaftaran</button>
-    </div>`;
-  },
+  daftar() { const s = mySis(); return `<div class="card"><h2>📝 Form Pendaftaran PKL</h2><div class="g">${inp("NIS", "fn", s.nis, "readonly")}${inp("Nama Lengkap", "fm", s.nama)}</div>${DB.jur.length ? sel("Jurusan", "fj", DB.jur.map(j => [j.nama, j.nama]), s.jurusan) : ""}<div class="g">${inp("Nilai", "fv", s.nilai, 'type="number"')}${inp("Telepon", "fh", s.no_telepon)}</div>${inp("Email", "fe", s.email)}<label>📄 Dokumen<input id="fd" type="file"></label>${inp("Alamat", "alamat", s.domisili)}${mapBox(s.lat, s.lng)}<button type="button" onclick="Siswa.daftarPKL()">💾 Simpan Pendaftaran</button></div>` },
   ajukan() {
     const s = mySis(); if (!s.jurusan || s.lat == null) return `<div class="card">Lengkapi Pendaftaran PKL terlebih dahulu (jurusan dan titik lokasi rumah).</div>`;
     const jr = jurOf(s.jurusan), my = DB.aju.filter(a => a.nis === s.nis);
