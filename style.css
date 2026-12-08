@@ -316,3 +316,13 @@ tr:last-child td { border-bottom: none; }
   table { min-width: 0 !important; }
   th, td { border-color: #999 !important; }
 }
+/* Memperbaiki posisi label agar rata kiri dan rapi */
+.card label {
+  text-align: left !important;
+  display: block;
+  width: 100%;
+}
+
+.card input {
+  text-align: left !important;
+}
