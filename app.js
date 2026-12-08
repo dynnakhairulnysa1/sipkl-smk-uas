@@ -187,7 +187,9 @@ const User = {
 
 const Siswa = {
   async daftarPKL() {
-    const s = mySis(), f = $("fd") && $("fd").files[0]; let dok = s.dok;
+    const s = mySis(); 
+    let f = $("fd") ? $("fd").files[0] : null; 
+    let dok = s.dok;
     if (f) { if (f.size > 307200) return bad("Ukuran dokumen maksimal 300 KB"); dok = { nama: f.name, data: await new Promise(r => { const x = new FileReader(); x.onload = () => r(x.result); x.readAsDataURL(f) }) } }
     const o = { nama: v("fm"), jurusan: v("fj"), nilai: v("fv"), no_telepon: v("fh"), email: v("fe"), domisili: v("alamat"), lat: v("lat") === "" ? null : +v("lat"), lng: v("lng") === "" ? null : +v("lng") };
     if (!o.nama || !o.jurusan || o.nilai === "" || +o.nilai < 0 || +o.nilai > 100 || !o.no_telepon || !o.email || !o.domisili || o.lat == null || isNaN(o.lat) || isNaN(o.lng) || !dok)
